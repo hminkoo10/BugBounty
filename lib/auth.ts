@@ -104,7 +104,8 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
             u.email_verified_at IS NOT NULL AS "emailVerified"
        FROM auth_sessions s
        JOIN users u ON u.id = s.user_id
-      WHERE s.token_hash = $1 AND s.expires_at > now()`,
+      WHERE s.token_hash = $1 AND s.expires_at > now()
+        AND u.suspended_at IS NULL AND u.deleted_at IS NULL`,
     [hashToken(token)],
   );
   return rows[0] ?? null;

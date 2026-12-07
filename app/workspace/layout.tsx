@@ -6,7 +6,7 @@ import { WorkspaceShell } from "@/components/workspace/shell";
 import "./workspace.css";
 
 export const metadata: Metadata = {
-  title: "작업 공간 | BugBounty",
+  title: "작업 공간",
   robots: { index: false, follow: false },
 };
 

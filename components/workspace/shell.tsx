@@ -3,8 +3,9 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowUpRight, ChevronRight, CircleHelp, ClipboardList, Crosshair, FilePlus2, Layers3, LogOut, Wallet } from "lucide-react";
+import { ArrowUpRight, ChevronRight, CircleHelp, ClipboardList, Crosshair, FilePlus2, Layers3, LogOut, Users, Wallet } from "lucide-react";
 
+import { SiteShell } from "@/components/public/site-shell";
 import { describeError, send, useResource } from "./api";
 import { canPay, roleLabels, type WorkspaceUser } from "./models";
 import { EmptyState, ErrorBanner, LoadingState } from "./ui";
@@ -41,22 +42,33 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
     return `/sign-in?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
   }
 
-  if (session.loading || session.error || !user) {
+  if (session.loading) {
     return (
       <main className="ws ws-standalone">
         <Link className="ws-wordmark ws-public-wordmark" href="/">
           <span className="ws-brand-icon"><Crosshair size={20} aria-hidden /></span>
           BugBounty
         </Link>
-        {session.loading && <LoadingState />}
-        {session.error && <ErrorBanner message={session.error} retry={session.reload} />}
-        {!session.loading && !session.error && <EmptyState
-          title="로그인하고 작업 공간을 열어 주세요"
-          detail="제보 내역과 운영진의 답변을 확인할 수 있습니다."
-          action={<button type="button" className="ws-button ws-button-primary"
-            onClick={() => router.push(signInHref())}>로그인</button>}
-        />}
+        <LoadingState />
       </main>
+    );
+  }
+
+  if (session.error || !user) {
+    // Signed-out visitors get the same header and footer as the public pages.
+    return (
+      <SiteShell>
+        <div className="ws ws-standalone ws-signed-out">
+          <div className="ws-panel">
+            {session.error ? <ErrorBanner message={session.error} retry={session.reload} /> : <EmptyState
+              title="로그인하고 작업 공간을 열어 주세요"
+              detail="제보 내역과 운영진의 답변을 확인할 수 있습니다."
+              action={<button type="button" className="ws-button ws-button-primary"
+                onClick={() => router.push(signInHref())}>로그인</button>}
+            />}
+          </div>
+        </div>
+      </SiteShell>
     );
   }
 
@@ -64,6 +76,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const roleName = isFinance ? "지급 관리" : user.role === "researcher" ? "연구자 작업 공간" : "운영 작업 공간";
   const sectionName = pathname.startsWith("/workspace/payouts") ? "보상 지급"
     : pathname.startsWith("/workspace/programs") ? "프로그램 관리"
+      : pathname.startsWith("/workspace/users") ? "사용자 관리"
       : pathname.startsWith("/workspace/new") ? "새 제보"
         : pathname.startsWith("/workspace/reports/") ? "제보 상세" : "제보 목록";
 
@@ -91,6 +104,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               href="/workspace/programs"
               aria-current={pathname.startsWith("/workspace/programs") ? "page" : undefined}>
               <Layers3 size={18} aria-hidden /> 프로그램 관리
+            </Link>}
+            {user.role === "admin" && <Link
+              href="/workspace/users"
+              aria-current={pathname.startsWith("/workspace/users") ? "page" : undefined}>
+              <Users size={18} aria-hidden /> 사용자 관리
             </Link>}
             {canPay(user.role) && <Link
               href="/workspace/payouts"
