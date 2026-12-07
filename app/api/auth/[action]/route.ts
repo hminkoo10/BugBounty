@@ -142,8 +142,9 @@ async function login(request: Request) {
   const throttled = await limited(request, "login", parsed.email);
   if (throttled) return throttled;
 
-  const { rows } = await query<{ id: string; password_hash: string; verified: boolean }>(
-    `SELECT id, password_hash, email_verified_at IS NOT NULL AS verified
+  const { rows } = await query<{ id: string; password_hash: string; verified: boolean; suspended: boolean }>(
+    `SELECT id, password_hash, email_verified_at IS NOT NULL AS verified,
+            suspended_at IS NOT NULL AS suspended
        FROM users WHERE email = $1`,
     [parsed.email],
   );
@@ -152,12 +153,14 @@ async function login(request: Request) {
     return error("이메일 또는 비밀번호가 맞지 않습니다.", 401);
   }
   if (!user.verified) return error("로그인하려면 이메일 주소를 먼저 인증해 주세요.", 403);
+  if (user.suspended) return error("이용이 정지된 계정입니다. 운영진에게 문의해 주세요.", 403);
 
   const token = newToken();
   const previous = await readSessionToken();
   const created = await withTransaction(async (client) => {
     const { rows } = await client.query<{ password_hash: string }>(
-      "SELECT password_hash FROM users WHERE id = $1 FOR UPDATE",
+      `SELECT password_hash FROM users WHERE id = $1
+        AND suspended_at IS NULL AND deleted_at IS NULL FOR UPDATE`,
       [user.id],
     );
     if (rows[0]?.password_hash !== user.password_hash) return false;
@@ -243,7 +246,8 @@ async function requestReset(request: Request) {
   const token = newToken();
   const { rowCount } = await query(
     `INSERT INTO auth_tokens (token_hash, user_id, purpose, expires_at)
-     SELECT $1, id, 'reset', now() + interval '30 minutes' FROM users WHERE email = $2`,
+     SELECT $1, id, 'reset', now() + interval '30 minutes' FROM users WHERE email = $2
+       AND suspended_at IS NULL AND deleted_at IS NULL`,
     [hashToken(token), parsed.email],
   );
   if (rowCount) sendLinkAfterResponse(parsed.email, "reset", token);
@@ -266,7 +270,11 @@ async function reset(request: Request) {
   const userId = rows[0].user_id;
   const passwordHash = await hashPassword(parsed.password);
   const updated = await withTransaction(async (client) => {
-    await client.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [userId]);
+    const available = await client.query(`
+      SELECT id FROM users WHERE id = $1
+        AND suspended_at IS NULL AND deleted_at IS NULL FOR UPDATE
+    `, [userId]);
+    if (!available.rowCount) return false;
     const consumed = await client.query(
       `DELETE FROM auth_tokens WHERE token_hash = $1 AND user_id = $2
         AND purpose = 'reset' AND expires_at > now()`,

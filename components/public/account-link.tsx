@@ -2,9 +2,11 @@
 
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export function AccountLink() {
+  const pathname = usePathname();
   const [authenticated, setAuthenticated] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -19,9 +21,14 @@ export function AccountLink() {
     return () => controller.abort();
   }, []);
 
+  // On the sign-in page a "로그인" button would point at the page itself.
+  const [href, label] = authenticated ? ["/workspace", "작업 공간"]
+    : pathname === "/sign-in" ? ["/sign-up", "계정 만들기"]
+      : ["/sign-in", "로그인"];
+
   return (
-    <Link className="bb-button bb-button-outline bb-nav-account" href={authenticated ? "/workspace" : "/sign-in"}>
-      {authenticated ? "작업 공간" : "로그인"} <ArrowUpRight aria-hidden="true" size={16} />
+    <Link className="bb-button bb-button-outline bb-nav-account" href={href}>
+      {label} <ArrowUpRight aria-hidden="true" size={16} />
     </Link>
   );
 }

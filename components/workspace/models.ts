@@ -8,6 +8,15 @@ export type WorkspaceUser = {
   emailVerified: boolean;
 };
 
+export type ManagedUser = WorkspaceUser & {
+  suspended: boolean;
+  suspendedReason: string | null;
+  suspendedAt: string | null;
+  createdAt: string;
+  reportCount: number;
+  isSelf: boolean;
+};
+
 export const roleLabels: Record<WorkspaceRole, string> = {
   researcher: "연구자",
   triage: "검토 담당자",

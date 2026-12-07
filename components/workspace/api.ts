@@ -29,7 +29,7 @@ export async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
-export function send<T>(url: string, method: "POST" | "PATCH", data?: object): Promise<T> {
+export function send<T>(url: string, method: "POST" | "PATCH" | "DELETE", data?: object): Promise<T> {
   return request<T>(url, {
     method,
     ...(data === undefined ? {} : {
