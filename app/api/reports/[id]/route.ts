@@ -2,7 +2,9 @@ import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { query, withTransaction } from "@/lib/db";
 import { actorFor, api, HttpError, json, readJson, triageRoles, uuid } from "@/lib/http";
-import { canTriage, reportJoins, reportSelect, reportSeverity, reportStatus, reportTransitions, requireReport } from "@/lib/reports";
+import {
+  canTriage, reportJoins, reportSelect, reportSeverity, reportStatus, reportTransitions, requireReport, severityRequired,
+} from "@/lib/reports";
 import { severityForScore } from "@/lib/severity";
 
 type Context = { params: Promise<{ id: string }> };
@@ -23,15 +25,16 @@ export async function GET(_request: Request, context: Context) {
       query(`
         SELECT ${reportSelect}, r.body, r.asset, r.policy_version AS "policyVersion",
                r.self_score AS "selfScore", r.self_rationale AS "selfRationale", r.self_vector AS "selfVector",
-               r.assignee_id AS "assigneeId"
+               r.assignee_id AS "assigneeId", v.reward_schedule AS "rewardSchedule"
         ${reportJoins} WHERE r.id = $1
       `, [id]),
       query(`
-        SELECT c.id, u.display_name AS "authorName", c.body, c.internal, c.created_at AS "createdAt"
+        SELECT c.id, u.display_name AS "authorName", c.body, c.internal, c.created_at AS "createdAt",
+               c.author_id <> $3 AS "fromStaff"
         FROM report_comments c JOIN users u ON u.id = c.author_id
         WHERE c.report_id = $1 AND ($2 OR NOT c.internal)
         ORDER BY c.created_at, c.id
-      `, [id, staff]),
+      `, [id, staff, access.reporterId]),
       query(`
         SELECT id, name, content_type AS "contentType", octet_length(data) AS size
         FROM report_attachments WHERE report_id = $1 ORDER BY created_at, id
@@ -73,7 +76,13 @@ export async function PATCH(request: Request, context: Context) {
         if (payout.rowCount) throw new HttpError(409, "이미 승인된 보상이 있어 해당 상태로 바꿀 수 없습니다.");
       }
       const severity = input.severity === undefined ? before.severity : input.severity;
-      if (status === "accepted" && !severity) throw new HttpError(400, "유효한 제보로 분류하려면 심각도를 지정해 주세요.");
+      if (severityRequired.includes(status) && !severity) {
+        throw new HttpError(400, "유효 또는 수정 완료 상태인 제보에는 심각도를 지정해 주세요.");
+      }
+      if (status === before.status && severity === before.severity && !input.assignToSelf) {
+        // Nothing changed (a repeated save): no write, no audit entry.
+        return { id, status, severity };
+      }
       const updated = await client.query(`
         UPDATE reports SET status = $2, severity = $3,
           assignee_id = CASE WHEN $4 THEN $5::uuid ELSE assignee_id END, updated_at = now()

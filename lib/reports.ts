@@ -10,15 +10,18 @@ export const reportSeverity = z.enum(["info", "low", "medium", "high", "critical
 
 type ReportStatus = z.infer<typeof reportStatus>;
 export const reportTransitions: Record<ReportStatus, ReportStatus[]> = {
-  submitted: ["in_review", "needs_info", "closed", "duplicate", "out_of_scope"],
+  submitted: ["in_review", "needs_info", "accepted", "closed", "duplicate", "out_of_scope"],
   in_review: ["needs_info", "accepted", "closed", "duplicate", "out_of_scope"],
-  needs_info: ["in_review", "closed", "duplicate", "out_of_scope"],
-  accepted: ["in_review", "resolved"],
+  needs_info: ["in_review", "accepted", "closed", "duplicate", "out_of_scope"],
+  accepted: ["in_review", "resolved", "closed"],
   resolved: ["accepted", "closed"],
-  closed: ["in_review"],
-  duplicate: ["in_review"],
-  out_of_scope: ["in_review"],
+  closed: ["in_review", "accepted"],
+  duplicate: ["in_review", "accepted"],
+  out_of_scope: ["in_review", "accepted"],
 };
+
+// A valid report keeps a severity: rewards and the reporter's view depend on it.
+export const severityRequired: ReportStatus[] = ["accepted", "resolved"];
 
 export const reportSelect = `
   r.id, r.title, v.name AS "programName", r.status, r.severity,
