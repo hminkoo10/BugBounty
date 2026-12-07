@@ -1,0 +1,28 @@
+name: bugbounty-dev
+
+services:
+  db:
+    image: postgres:16-bookworm
+    ports:
+      - "127.0.0.1:${BUGBOUNTY_DB_PORT:-55432}:5432"
+    environment:
+      POSTGRES_DB: bugbounty
+      POSTGRES_USER: bugbounty
+      POSTGRES_PASSWORD: bugbounty_dev
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bugbounty", "-d", "bugbounty"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - postgres:/var/lib/postgresql/data
+
+  mail:
+    profiles: [mail]
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:${BUGBOUNTY_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${BUGBOUNTY_INBOX_PORT:-8025}:8025"
+
+volumes:
+  postgres:

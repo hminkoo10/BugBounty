@@ -1,0 +1,16 @@
+.git
+.github
+.next
+.agents
+.codex
+.env*
+**/.env*
+**/*.pem
+**/*.key
+**/node_modules
+**/npm-debug.log*
+**/*.tsbuildinfo
+coverage
+dist
+deploy
+docs

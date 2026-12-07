@@ -1,0 +1,11 @@
+[Unit]
+Description=Pull and verify the promoted BugBounty release
+ConditionPathExists=%h/.config/bugbounty/pull.env
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/bugbounty/pull.env
+WorkingDirectory=%h/.local/share/bugbounty
+ExecStart=/usr/bin/bash %h/.local/share/bugbounty/deploy/pull-release.sh
+TimeoutStartSec=15min
+UMask=0077

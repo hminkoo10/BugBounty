@@ -1,0 +1,65 @@
+name: bugbounty
+
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bugbounty
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      BUGBOUNTY_MIGRATOR_PASSWORD: ${BUGBOUNTY_MIGRATOR_PASSWORD:?Set BUGBOUNTY_MIGRATOR_PASSWORD}
+      BUGBOUNTY_APP_PASSWORD: ${BUGBOUNTY_APP_PASSWORD:?Set BUGBOUNTY_APP_PASSWORD}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "bugbounty"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./deploy/init-postgres.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+
+  migrate:
+    image: ${BUGBOUNTY_RELEASE:?Set BUGBOUNTY_RELEASE to a GHCR digest}
+    profiles: [tools]
+    command: ["npm", "run", "db:migrate"]
+    environment:
+      DATABASE_URL: ${MIGRATION_DATABASE_URL:?Set MIGRATION_DATABASE_URL}
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  app:
+    image: ${BUGBOUNTY_RELEASE:?Set BUGBOUNTY_RELEASE to a GHCR digest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${BUGBOUNTY_PORT:-3411}:3000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      APP_URL: ${APP_URL:?Set APP_URL}
+      APP_RELEASE: ${BUGBOUNTY_RELEASE:?Set BUGBOUNTY_RELEASE}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:?Set SMTP_FROM}
+      AUTH_TRUST_PROXY: ${AUTH_TRUST_PROXY:-0}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(async response => { const body = await response.json(); process.exit(response.ok && body.status === 'ok' && body.release === process.env.APP_RELEASE ? 0 : 1); }).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 14
+      start_period: 15s
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+      - /app/.next/cache:mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  postgres:
