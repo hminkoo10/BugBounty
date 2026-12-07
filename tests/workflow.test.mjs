@@ -143,8 +143,12 @@ test("public program, private self-assessed report, triage and manual KRW payout
   await call(reportPath, { user: triage, method: "PATCH", data: { status: "in_review", assignToSelf: true } });
   await call(`${reportPath}/comments`, { user: triage, method: "POST", data: { body: "운영진 내부 메모", internal: true }, expected: 201 });
   await call(`${reportPath}/comments`, { user: researcher, method: "POST", data: { body: "연구자 추가 답변", internal: false }, expected: 201 });
-  assert.equal((await call(reportPath, { user: researcher })).result.comments.length, 1);
-  assert.equal((await call(reportPath, { user: triage })).result.comments.length, 2);
+  const researcherComments = (await call(reportPath, { user: researcher })).result.comments;
+  assert.equal(researcherComments.length, 1);
+  assert.equal(researcherComments[0].fromStaff, false);
+  const staffComments = (await call(reportPath, { user: triage })).result.comments;
+  assert.equal(staffComments.length, 2);
+  assert.deepEqual(staffComments.map((comment) => comment.fromStaff), [true, false]);
 
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR5sAAAAASUVORK5CYII=", "base64");
   const form = new FormData();
@@ -156,10 +160,22 @@ test("public program, private self-assessed report, triage and manual KRW payout
   assert.deepEqual(authorized.result, png);
   assert.match(authorized.headers.get("content-disposition"), /^attachment;/);
 
+  await call(reportPath, { user: triage, method: "PATCH", data: { status: "accepted" }, expected: 400 });
   await call(reportPath, { user: triage, method: "PATCH", data: { status: "accepted", severity: "medium" } });
   const evaluated = (await call(reportPath, { user: researcher })).result.report;
   assert.equal(evaluated.severity, "medium");
   assert.equal(evaluated.selfSeverity, "high");
+  assert.equal((await call(reportPath, { user: triage })).result.report.rewardSchedule.high.min, 1_700_000);
+  // A valid report keeps its severity, also once it is marked resolved.
+  await call(reportPath, { user: triage, method: "PATCH", data: { severity: null }, expected: 400 });
+  await call(reportPath, { user: triage, method: "PATCH", data: { status: "resolved", severity: null }, expected: 400 });
+  // Saving the same values again succeeds without a new audit entry.
+  const audits = async () => Number((await client.query(
+    "SELECT count(*) FROM audit_events WHERE subject_id = $1 AND action = 'report.updated'", [reportId],
+  )).rows[0].count);
+  const auditsBefore = await audits();
+  await call(reportPath, { user: triage, method: "PATCH", data: { status: "accepted", severity: "medium" } });
+  assert.equal(await audits(), auditsBefore);
   const reward = await call(`${reportPath}/payout`, {
     user: triage, method: "POST", data: { amount: 750_000, reason: "확인한 영향과 프로그램 기준을 반영함" }, expected: 201,
   });

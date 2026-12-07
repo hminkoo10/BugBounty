@@ -337,7 +337,7 @@
 .ws-comment[data-internal="true"] { border-color: color-mix(in srgb, var(--bb-warn) 22%, var(--bb-warn-soft)); background: var(--bb-warn-soft); }
 .ws-comment-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 10px; font-size: 13px; }
 .ws-comment-header strong { font-weight: 600; }
-.ws-comment-header time { color: var(--ws-muted); font-size: 12px; }
+.ws-comment-header time, .ws-comment-role { color: var(--ws-muted); font-size: 12px; }
 .ws-attachments { display: grid; gap: 8px; }
 .ws-attachments li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--ws-line); border-radius: var(--bb-radius-sm); font-size: 12px; }
 .ws-attachments a { display: flex; align-items: center; min-height: 40px; font-weight: 600; transition: color var(--bb-fast) var(--bb-ease); }

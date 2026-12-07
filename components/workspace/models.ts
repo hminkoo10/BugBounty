@@ -115,6 +115,7 @@ export type ReportComment = {
   authorName: string;
   body: string;
   internal: boolean;
+  fromStaff: boolean;
   createdAt: string;
 };
 
@@ -137,6 +138,7 @@ export type ReportDetail = {
     selfRationale: string | null;
     selfVector: string | null;
     selfCvss: number | null;
+    rewardSchedule: RewardSchedule;
   };
   comments: ReportComment[];
   attachments: ReportAttachment[];
