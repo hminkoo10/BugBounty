@@ -34,9 +34,9 @@ function PayoutList() {
     <>
       <PageTitle title="보상 지급">승인한 담당자가 은행에서 송금한 뒤 지급 완료를 기록합니다.</PageTitle>
       <div className="ws-stats">
-        <div className="ws-stat"><CircleDollarSign size={19} aria-hidden /><span>승인 대기</span><strong>{data ? waiting : "—"}</strong></div>
-        <div className="ws-stat"><Banknote size={19} aria-hidden /><span>송금 대기</span><strong>{data ? ready : "—"}</strong></div>
-        <div className="ws-stat"><ClipboardCheck size={19} aria-hidden /><span>지급 완료</span><strong>{data ? paid : "—"}</strong></div>
+        <div className="ws-stat"><span className="ws-stat-icon"><CircleDollarSign size={19} aria-hidden /></span><span>승인 대기</span><strong>{data ? waiting : "—"}</strong></div>
+        <div className="ws-stat"><span className="ws-stat-icon"><Banknote size={19} aria-hidden /></span><span>송금 대기</span><strong>{data ? ready : "—"}</strong></div>
+        <div className="ws-stat"><span className="ws-stat-icon"><ClipboardCheck size={19} aria-hidden /></span><span>지급 완료</span><strong>{data ? paid : "—"}</strong></div>
       </div>
       <section className="ws-panel" aria-label="보상 목록">
         <div className="ws-toolbar">

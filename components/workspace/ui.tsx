@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AlertCircle, Inbox, LoaderCircle } from "lucide-react";
+import { AlertCircle, Inbox } from "lucide-react";
 
 import {
   payoutStatuses, programStatuses, reportStatuses, severities,
@@ -39,9 +39,14 @@ export function EmptyState({ title, detail, action }: {
 
 export function LoadingState() {
   return (
-    <div className="ws-empty ws-loading" role="status">
-      <LoaderCircle size={20} aria-hidden />
-      <p>불러오는 중…</p>
+    <div className="ws-loading">
+      <div className="ws-skeleton" aria-hidden="true">
+        <span className="ws-skeleton-bar" />
+        <span className="ws-skeleton-bar" />
+        <span className="ws-skeleton-bar" />
+        <span className="ws-skeleton-bar" />
+      </div>
+      <span className="ws-sr-only" role="status">불러오는 중…</span>
     </div>
   );
 }

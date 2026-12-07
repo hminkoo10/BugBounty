@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Brand } from "./brand";
 import { AccountLink } from "./account-link";
+import { PublicNav } from "./public-nav";
 
 const repositoryUrl = "https://github.com/hminkoo10/BugBounty";
 const revision = process.env.NEXT_PUBLIC_SOURCE_REVISION ?? "";
@@ -15,10 +15,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <header className="bb-site-nav">
         <div className="bb-wrap bb-site-nav-inner">
           <Brand />
-          <nav aria-label="주 메뉴">
-            <Link href="/programs">프로그램</Link>
-            <Link className="bb-nav-guide" href="/#how">제보 절차</Link>
-          </nav>
+          <PublicNav />
           <AccountLink />
         </div>
       </header>

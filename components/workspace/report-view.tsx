@@ -254,9 +254,11 @@ function ReviewForm({ baseUrl, report: { report }, onSave }: SectionProps) {
         {update.error && <ErrorBanner message={update.error} />}
         {requiresSeverity && <p className="ws-help">유효한 제보로 처리하려면 심각도를 선택하세요.</p>}
         {update.saved && <p className="ws-help" role="status">검토 정보를 저장했습니다.</p>}
-        <button className="ws-button ws-button-primary" type="submit" disabled={update.busy || !changed || requiresSeverity}>
-          {update.busy ? "저장 중…" : "검토 정보 저장"}
-        </button>
+        <div className="ws-form-actions">
+          <button className="ws-button ws-button-primary" type="submit" disabled={update.busy || !changed || requiresSeverity}>
+            {update.busy ? "저장 중…" : "검토 정보 저장"}
+          </button>
+        </div>
       </form>
     </section>
   );
@@ -293,9 +295,11 @@ function RewardForm({ baseUrl, report: { payout, report }, staff, onSave }: Sect
         </label>
         {update.error && <ErrorBanner message={update.error} />}
         {update.saved && <p className="ws-help" role="status">보상을 제안했습니다.</p>}
-        <button className="ws-button" type="submit" disabled={update.busy || update.saved}>
-          {update.busy ? "등록 중…" : payout?.status === "rejected" ? "보상 다시 제안" : "보상 제안"}
-        </button>
+        <div className="ws-form-actions">
+          <button className="ws-button ws-button-primary" type="submit" disabled={update.busy || update.saved}>
+            {update.busy ? "등록 중…" : payout?.status === "rejected" ? "보상 다시 제안" : "보상 제안"}
+          </button>
+        </div>
       </form>}
     </section>
   );

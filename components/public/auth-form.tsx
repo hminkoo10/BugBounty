@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
@@ -34,6 +34,7 @@ function toWorkspace(next: string | undefined) {
 export function AuthForm({ mode, token, next }: { mode: Mode; token?: string; next?: string }) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [passwordLength, setPasswordLength] = useState(0);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -96,7 +97,8 @@ export function AuthForm({ mode, token, next }: { mode: Mode; token?: string; ne
       <p className="bb-auth-description">{strings.description}</p>
       {tokenMissing ? (
         <div className="bb-auth-message" role="alert">
-          링크가 올바르지 않습니다. <Link href="/forgot-password">새 링크 받기</Link>
+          <AlertCircle size={18} aria-hidden="true" />
+          <span>링크가 올바르지 않습니다. <Link href="/forgot-password">새 링크 받기</Link></span>
         </div>
       ) : (
         <form className="bb-auth-form" onSubmit={onSubmit}>
@@ -126,19 +128,25 @@ export function AuthForm({ mode, token, next }: { mode: Mode; token?: string; ne
                   minLength={mode !== "login" ? 12 : undefined}
                   maxLength={128}
                   autoComplete={mode === "login" ? "current-password" : "new-password"}
-                  aria-describedby={mode === "signup" ? "auth-password-hint" : undefined}
+                  aria-describedby={mode === "signup" || mode === "reset" ? "auth-password-hint" : undefined}
+                  onChange={(event) => setPasswordLength(event.target.value.length)}
                   required
                 />
                 <button className="bb-password-toggle" aria-label="비밀번호 표시" aria-pressed={showPassword} type="button" onClick={() => setShowPassword((current) => !current)}>
                   {showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
                 </button>
               </div>
-              {mode === "signup" && <span className="bb-auth-hint" id="auth-password-hint">12자 이상을 입력하세요.</span>}
+              {(mode === "signup" || mode === "reset") && (
+                <span className={`bb-auth-hint bb-password-requirement${passwordLength >= 12 ? " bb-password-requirement-met" : ""}`} id="auth-password-hint">
+                  <Check size={15} aria-hidden="true" /> 12자 이상
+                  <span className="bb-sr" aria-live="polite">{passwordLength >= 12 ? "조건 충족" : ""}</span>
+                </span>
+              )}
             </div>
           )}
-          {error && <div className="bb-auth-message" role="alert">{error}{mode === "verify" && <> <Link href="/forgot-password">새 링크 받기</Link></>}</div>}
+          {error && <div className="bb-auth-message" role="alert"><AlertCircle size={18} aria-hidden="true" /><span>{error}{mode === "verify" && <> <Link href="/forgot-password">새 링크 받기</Link></>}</span></div>}
           <button className="bb-button bb-button-primary bb-auth-submit" type="submit" disabled={loading}>
-            {loading ? "처리 중…" : strings.submit} <ArrowRight aria-hidden="true" size={18} />
+            {loading ? <><LoaderCircle className="bb-spinner" aria-hidden="true" size={18} /> 처리 중…</> : <>{strings.submit} <ArrowRight aria-hidden="true" size={18} /></>}
           </button>
         </form>
       )}
