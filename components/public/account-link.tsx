@@ -20,7 +20,7 @@ export function AccountLink() {
   }, []);
 
   return (
-    <Link className="bb-nav-account" href={authenticated ? "/workspace" : "/sign-in"}>
+    <Link className="bb-button bb-button-outline bb-nav-account" href={authenticated ? "/workspace" : "/sign-in"}>
       {authenticated ? "작업 공간" : "로그인"} <ArrowUpRight aria-hidden="true" size={16} />
     </Link>
   );

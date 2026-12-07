@@ -29,7 +29,7 @@ function ExampleReport() {
           <div className="bb-example-report">
             <div className="bb-example-report-label"><FileText size={14} aria-hidden="true" /> 보고서</div>
             <strong>프로필 화면 접근 권한</strong>
-            <div className="bb-example-status"><span /> 검토 중</div>
+            <div className="bb-example-status">검토 중</div>
           </div>
           <div className="bb-example-timeline">
             <strong>진행 상황</strong>
@@ -72,7 +72,7 @@ export default function HomePage() {
           <ol className="bb-steps">
             {steps.map(({ number, title, description, icon: Icon }) => (
               <li key={number}>
-                <div className="bb-step-marker"><Icon size={22} aria-hidden="true" strokeWidth={1.65} /><span>{number}</span></div>
+                <div className="bb-step-marker"><span className="bb-step-number">{number}</span><span className="bb-step-icon"><Icon size={22} aria-hidden="true" strokeWidth={1.65} /></span></div>
                 <h3>{title}</h3>
                 <p>{description}</p>
               </li>

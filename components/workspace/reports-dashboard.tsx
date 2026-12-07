@@ -46,9 +46,9 @@ function ReportList() {
         {staff ? "접수된 제보를 검토하고 담당자와 처리 상태를 관리하세요." : "제출한 제보의 처리 상태와 답변을 확인하세요."}
       </PageTitle>
       <div className="ws-stats">
-        <div className="ws-stat"><FileText size={19} aria-hidden /><span>{page > 1 || data?.nextPage ? "이 페이지 제보" : "전체 제보"}</span><strong>{data ? rows.length : "—"}</strong></div>
-        <div className="ws-stat"><Clock3 size={19} aria-hidden /><span>{staff ? "접수·검토 중" : "보완 요청"}</span><strong>{data ? needsAttention : "—"}</strong></div>
-        <div className="ws-stat"><ClipboardCheck size={19} aria-hidden /><span>수정 완료</span><strong>{data ? resolved : "—"}</strong></div>
+        <div className="ws-stat"><span className="ws-stat-icon"><FileText size={19} aria-hidden /></span><span>{page > 1 || data?.nextPage ? "이 페이지 제보" : "전체 제보"}</span><strong>{data ? rows.length : "—"}</strong></div>
+        <div className="ws-stat"><span className="ws-stat-icon"><Clock3 size={19} aria-hidden /></span><span>{staff ? "접수·검토 중" : "보완 요청"}</span><strong>{data ? needsAttention : "—"}</strong></div>
+        <div className="ws-stat"><span className="ws-stat-icon"><ClipboardCheck size={19} aria-hidden /></span><span>수정 완료</span><strong>{data ? resolved : "—"}</strong></div>
       </div>
       <section className="ws-panel" aria-label="제보 목록">
         <div className="ws-toolbar">
